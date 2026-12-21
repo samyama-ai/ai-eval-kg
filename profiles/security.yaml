@@ -1,0 +1,56 @@
+# Security domain — MITRE D3FEND federated with ATT&CK Enterprise.
+#
+# The reason this domain went first: D3FEND publishes an offensive-to-defensive
+# mapping, so the answer key is MITRE's, not ours. Nothing else in the KG estate
+# has ground truth for "was the countermeasure correct" that we did not write.
+
+name: security
+domain: "Cyber defence — attack technique to countermeasure mapping"
+source: aieval.sources.security
+
+description: >
+  Probes built from MITRE D3FEND's inferred offensive-to-defensive mappings,
+  federated with the ATT&CK Enterprise STIX bundle. ATT&CK supplies the technique
+  universe, which is what makes both a coverage denominator and an honest
+  unanswerable possible; D3FEND supplies the answer key.
+
+datasets:
+  - name: d3fend-full-mappings.json
+    uri: https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json
+    licence: "MITRE D3FEND — publicly published ontology projection"
+  - name: d3fend.csv
+    uri: https://d3fend.mitre.org/ontologies/d3fend.csv
+    licence: "MITRE D3FEND — publicly published technique catalogue"
+  - name: enterprise-attack.json
+    uri: https://github.com/mitre-attack/attack-stix-data
+    licence: "MITRE ATT&CK — Apache 2.0 / MITRE terms of use"
+
+families:
+  - countermeasure
+  - unanswerable_countermeasure
+  - pair_verification
+  - defensive_tactic
+  - attack_tactic
+  - artifact_pivot
+  - subtechnique_parent
+
+# Caps keep the suite balanced. Without them `countermeasure` and
+# `subtechnique_parent` swamp everything else and the headline score becomes a
+# measure of two families rather than of the domain. Every cap is logged in the
+# build report — a silently truncated suite reads as full coverage when it is not.
+per_family_cap:
+  countermeasure: 300
+  unanswerable_countermeasure: 150
+  pair_verification: 300
+  defensive_tactic: 200
+  attack_tactic: 150
+  artifact_pivot: 150
+  subtechnique_parent: 250
+
+# 20% held out from any tuning, reported separately (EVAL-12).
+held_out_fraction: 0.2
+
+# Exclude a technique from the unanswerable family if its parent, children *or*
+# siblings are mapped. Costs 80 probes; buys an unanswerable set no reviewer can
+# call unfair. See sources/security.py:strictly_uncovered_techniques.
+sibling_rule: true

@@ -1,0 +1,26 @@
+[project]
+name = "ai-eval-kg"
+version = "0.1.0"
+description = "Generate AI evaluation suites from knowledge-graph ontologies, with derived gold answers"
+requires-python = ">=3.10"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.1.0"]
+# The Samyama client is only needed to load the eval graph into a live engine.
+# Generating a suite deliberately requires no engine at all.
+engine = ["samyama>=0.6.0"]
+
+[project.scripts]
+aieval = "aieval.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aieval*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

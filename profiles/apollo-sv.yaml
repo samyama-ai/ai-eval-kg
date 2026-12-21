@@ -1,0 +1,46 @@
+# APOLLO-sv — an OBO infectious-disease ontology as an evaluation source.
+#
+# Chosen deliberately, not for breadth. Humane Intelligence — an AI-evaluation
+# organisation — is prototyping "Contextual AI Evaluation" by pairing exactly this
+# ontology with an epidemiological dataset:
+#   https://github.com/humane-intelligence/ontology-caie-prototype
+# A profile against APOLLO-sv makes this repo directly usable by others working on
+# the same problem.
+#
+# It also adds a *kind* of question the first two domains cannot express. Their
+# answer keys come from recorded facts; an OWL ontology's axioms are logical claims,
+# so the oracle is the axiom set and the failures are reasoning failures.
+
+name: apollo-sv
+domain: "Infectious-disease ontology — subsumption, disjointness, and the open-world assumption"
+source: aieval.sources.apollo
+
+description: >
+  Probes over APOLLO-sv's class hierarchy: 1,643 live labelled classes, 1,683
+  subsumption axioms, 25 disjointness axioms, 970 OBO textual definitions. Parsed
+  with the standard library, no rdflib, no reasoner.
+
+datasets:
+  - name: apollo_sv.owl
+    uri: http://purl.obolibrary.org/obo/apollo_sv.owl
+    licence: "CC BY 4.0 (OBO Foundry)"
+
+families:
+  - direct_superclass
+  - subsumption_check
+  - open_world_subsumption
+  - disjointness
+  - definition_recall
+
+# `disjointness` is bounded by the ontology at 25, not by the cap — the file simply
+# does not contain more. Stated here so the small number reads as a property of
+# APOLLO-sv rather than as a truncation.
+per_family_cap:
+  direct_superclass: 200
+  subsumption_check: 300
+  open_world_subsumption: 150
+  disjointness: 40
+  definition_recall: 200
+
+held_out_fraction: 0.2
+sibling_rule: true

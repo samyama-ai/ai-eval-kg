@@ -1,0 +1,53 @@
+# Model-risk domain — a synthetic bank's model inventory as a governance graph.
+#
+# The second domain, and the one that tests the structural bet rather than
+# restating it. If adding a domain really is "a profile and a source module", a
+# domain shaped nothing like the first should need no change to the generator,
+# the judge, the runner or the eval graph. It needed none.
+#
+# Security asks recall questions — what did MITRE write down. This asks traversal
+# questions — what does this lineage imply. `blast_radius` has an answer that
+# appears in no source record at all.
+
+name: model-risk
+domain: "Model risk governance — regulatory obligation to control, and data lineage to submission"
+source: aieval.sources.modelrisk
+
+description: >
+  Probes over a fully synthetic mid-size bank's model-risk inventory: 80 models,
+  their data lineage, validations and findings, the obligations that govern them
+  and the controls that satisfy those obligations. Nine frameworks including the
+  EU AI Act. Synthetic and seed-fixed, so it is publishable with no institution,
+  no PII and no disclosure risk — rare for a compliance corpus.
+
+# Generated, not fetched. The generator lives in the sibling bank-model-risk-kg
+# repo so the data is authored once; set AIEVAL_BANK_MODEL_RISK_KG to relocate it.
+# No `datasets:` block, so no SHA-256 rows in the report: the provenance here is
+# the generator's fixed seed, not a downloaded file.
+datasets: []
+
+families:
+  - governing_framework
+  - satisfying_control
+  - uncontrolled_requirement
+  - blast_radius
+  - model_tier
+  - open_finding_check
+
+# Deliberately looser caps than the security profile. This inventory is 520 nodes
+# against security's 1,539, and several families are bounded by the ontology
+# rather than by the cap — there are only 16 regulatory requirements in total, so
+# `satisfying_control` cannot exceed 11 however high the cap goes.
+per_family_cap:
+  governing_framework: 80
+  satisfying_control: 40
+  uncontrolled_requirement: 20
+  blast_radius: 20
+  model_tier: 80
+  open_finding_check: 60
+
+held_out_fraction: 0.2
+
+# No sibling hierarchy in this domain — the flag is carried for interface parity
+# and has no effect here. Stated rather than omitted so nobody assumes it applies.
+sibling_rule: true
