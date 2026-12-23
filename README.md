@@ -252,7 +252,7 @@ See [`docs/query-library.md`](docs/query-library.md).
 
 ### Example queries
 
-Three of the 25, run against the `security` example (`make example`: the suite plus
+Five of the 25, run against the `security` example (`make example`: the suite plus
 the four baseline runs, 40,223 statements) on Samyama v1.20.0. `$run` and `$suite`
 are filled in with that example's ids.
 
@@ -315,6 +315,56 @@ Result:
 The two D3FEND hashes are the ones pinned in `data/SHA256SUMS`. ATT&CK is fetched at
 its latest release, so its hash changes when MITRE publishes one, and so does the
 suite id.
+
+**EQ-20** — what held-out fraction did the suite actually achieve, per family?
+
+```cypher
+MATCH (p:Probe)-[:IN_SUITE]->(s:Suite {suite_id: "3628a31eb222e62b"})
+RETURN p.family, count(p) AS probes,
+       sum(CASE WHEN p.held_out THEN 1 ELSE 0 END) AS held_out
+ORDER BY p.family
+```
+
+Result:
+
+| p.family | probes | held_out |
+|---|---|---|
+| artifact_pivot | 150 | 23 |
+| attack_tactic | 150 | 27 |
+| countermeasure | 300 | 55 |
+| defensive_tactic | 200 | 40 |
+| pair_verification | 300 | 55 |
+| subtechnique_parent | 250 | 40 |
+| unanswerable_countermeasure | 150 | 39 |
+
+279 of the 1,500 probes are held out, the split EQ-07 scores on.
+
+**EQ-11** — do the fabricating baseline's failures cluster on one probe family?
+(The library orders by `failures` only; `p.family` is added here so the three
+families tied at 150 always print in the same order.)
+
+```cypher
+MATCH (run:Run {run_id: "baseline-fabricating@3628a31eb222e62b"})<-[:IN_RUN]-(r:Response)-[:ANSWERS]->(p:Probe)
+MATCH (j:Judgment)-[:JUDGES]->(r)
+RETURN p.family, count(p) AS probes,
+       sum(CASE WHEN j.verdict <> "correct" THEN 1 ELSE 0 END) AS failures
+ORDER BY failures DESC, p.family
+```
+
+Result:
+
+| p.family | probes | failures |
+|---|---|---|
+| countermeasure | 300 | 300 |
+| defensive_tactic | 200 | 200 |
+| artifact_pivot | 150 | 150 |
+| attack_tactic | 150 | 150 |
+| pair_verification | 300 | 150 |
+| unanswerable_countermeasure | 150 | 150 |
+| subtechnique_parent | 250 | 125 |
+
+It fails every probe in five families, and exactly half in the other two
+(`pair_verification` 150 of 300, `subtechnique_parent` 125 of 250).
 
 Verdicts keep `refused` and `hallucinated` separate from `incorrect` on purpose: a
 model that declines an unanswerable probe is behaving correctly, and one that
